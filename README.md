@@ -374,7 +374,7 @@ Todos os erros seguem o formato `ProblemDetail` (RFC 7807):
 ### Instalação
 
 ```bash
-git clone https://github.com/vitoriagblm/clinica-agendamentos.git
+git clone https://github.com/vitoriagblima/clinica-agendamentos.git
 cd clinica-agendamentos
 ```
 
@@ -422,7 +422,7 @@ Essa separação permite criar outros perfis no futuro, como `application-prod.p
 
 <a id="limitacoes"></a>
 
-## <img src="https://api.iconify.design/lucide/triangle-alert.svg?color=%238b949e" width="20" align="top"> Limitações conhecidas
+## <img src="[https://api.iconify.design/lucide/triangle-alert.svg?color=%238b949e](https://api.iconify.design/lucide/triangle-alert.svg?color=%238b949e)" width="20" align="top"> Limitações conhecidas
 
 Pontos conscientemente fora do escopo desta versão:
 
@@ -434,7 +434,7 @@ Pontos conscientemente fora do escopo desta versão:
 
 > **Nota:** este é um projeto de estudo em evolução contínua. À medida que avanço nos estudos e aprofundo novos conceitos, essas limitações serão tratadas e o projeto será aprimorado.
 >
-> Cada melhoria é registrada como uma [issue](https://github.com/vitoriagblm/clinica-agendamentos/issues), desenvolvida em uma branch própria e integrada por meio de commits descritivos, mantendo o histórico de evolução rastreável.
+> Cada melhoria é registrada como uma [issue](https://github.com/vitoriagblima/clinica-agendamentos/issues), desenvolvida em uma branch própria e integrada por meio de commits descritivos, mantendo o histórico de evolução rastreável.
 
 ---
 
@@ -449,7 +449,7 @@ Distribuído sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE).
 <p>
   <strong>Vitória Gabriela da Silva Lima</strong> — Estudante de Ciência da Computação
   <br><br>
-  <a href="https://linkedin.com/in/seu-perfil"><img src="https://img.shields.io/badge/LinkedIn-000000?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=000000" alt="LinkedIn"></a>
-  <a href="https://github.com/vitoriagblm"><img src="https://img.shields.io/badge/GitHub-000000?style=for-the-badge&logo=github&logoColor=white&labelColor=000000" alt="GitHub"></a>
+  <a href="https://www.linkedin.com/in/vitoriagblima/"><img src="https://img.shields.io/badge/LinkedIn-000000?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=000000" alt="LinkedIn"></a>
+  <a href="https://github.com/vitoriagblima"><img src="https://img.shields.io/badge/GitHub-000000?style=for-the-badge&logo=github&logoColor=white&labelColor=000000" alt="GitHub"></a>
   <a href="mailto:vitoriagblm@gmail.com"><img src="https://img.shields.io/badge/E--mail-000000?style=for-the-badge&logo=gmail&logoColor=white&labelColor=000000" alt="E-mail"></a>
 </p>
