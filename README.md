@@ -4,6 +4,8 @@
 
 <p>API REST para gestão de agendamentos de consultas em clínicas com profissionais de diferentes especialidades.</p>
 
+<img src="https://img.shields.io/badge/STATUS-EM_DESENVOLVIMENTO-10b981?style=for-the-badge&logo=heart-pulse&logoColor=white&labelColor=000000" alt="Status: Em Desenvolvimento">
+
 </div>
 
 ## <img src="https://api.iconify.design/lucide/list.svg?color=%238b949e" width="20" align="top"> Sumário
