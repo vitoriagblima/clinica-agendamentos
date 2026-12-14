@@ -50,7 +50,10 @@ Esta API resolve esse problema centralizando o cadastro de pacientes e profissio
 
 ### Escopo atual
 
-Cadastro de pacientes e profissionais, criação, listagem, cancelamento e conclusão de agendamentos com verificação de conflito de horário.
+- Cadastro, listagem e consulta por id de **pacientes** e **profissionais**.
+- Criação, listagem, cancelamento e conclusão de **agendamentos**, com verificação de conflito de horário.
+
+Cada recurso tem o seu próprio controller, service e repository (veja o [mapa de componentes](#componentes)).
 
 ---
 
@@ -89,6 +92,7 @@ Cadastro de pacientes e profissionais, criação, listagem, cancelamento e concl
 | RN05 | Todo agendamento é criado com status `AGENDADO`. | — |
 | RN06 | Apenas agendamentos `AGENDADO` podem ser cancelados ou concluídos. | `422` |
 | RN07 | Ao ser cancelado, o agendamento passa para `CANCELADO` e o horário é liberado. | — |
+| RN08 | O CPF do paciente deve ser único. | `409` |
 
 As regras ficam concentradas na camada `service`, o que permite testá-las isoladamente sem subir o servidor HTTP.
 
@@ -101,6 +105,7 @@ As regras ficam concentradas na camada `service`, o que permite testá-las isola
 | Decisão | Motivo |
 |---|---|
 | Arquitetura em camadas (controller, service, repository) | Separação clara de responsabilidades e facilidade de teste. |
+| Um controller, um service e um repository por recurso | Paciente, profissional e agendamento evoluem de forma independente, sem concentrar rotas e regras em uma única classe. |
 | DTOs com `record` | Contratos imutáveis e desacoplamento entre API e entidades JPA. |
 | Lombok apenas com `@Getter`, `@Setter` e construtores nas entidades | Evita `@Data`, que gera `equals`, `hashCode` e `toString` problemáticos em relacionamentos JPA. |
 | Bean Validation nos DTOs | Rejeita dados inválidos na borda da aplicação, antes de chegar à regra de negócio. |
@@ -125,6 +130,18 @@ Cliente ──► Controller ──► Service ──► Repository ──► Po
             HTTP / DTO     Regras      Spring Data JPA
 ```
 
+<a id="componentes"></a>
+
+### Mapa de componentes
+
+| Recurso | Controller | Service | Repository | Entidade | DTOs |
+|---|---|---|---|---|---|
+| Paciente | `PacienteController` | `PacienteService` | `PacienteRepository` | `Paciente` | `PacienteRequest`, `PacienteResponse` |
+| Profissional | `ProfissionalController` | `ProfissionalService` | `ProfissionalRepository` | `Profissional` | `ProfissionalRequest`, `ProfissionalResponse` |
+| Agendamento | `AgendamentoController` | `AgendamentoService` | `AgendamentoRepository` | `Agendamento` | `AgendamentoRequest`, `AgendamentoResponse` |
+
+O `AgendamentoService` consulta o `PacienteRepository` e o `ProfissionalRepository` para validar a RN01 (existência de paciente e profissional).
+
 ### Estrutura de pastas
 
 ```
@@ -133,11 +150,33 @@ src/
 │   ├── java/br/com/vitoriagblm/clinica/
 │   │   ├── ClinicaApplication.java         ← classe principal
 │   │   ├── controller/                     ← recebe requisições HTTP
+│   │   │   ├── PacienteController.java
+│   │   │   ├── ProfissionalController.java
+│   │   │   └── AgendamentoController.java
 │   │   ├── service/                        ← regras de negócio
+│   │   │   ├── PacienteService.java
+│   │   │   ├── ProfissionalService.java
+│   │   │   └── AgendamentoService.java
 │   │   ├── repository/                     ← acesso ao banco
+│   │   │   ├── PacienteRepository.java
+│   │   │   ├── ProfissionalRepository.java
+│   │   │   └── AgendamentoRepository.java
 │   │   ├── model/                          ← entidades JPA
+│   │   │   ├── Paciente.java
+│   │   │   ├── Profissional.java
+│   │   │   ├── Agendamento.java
+│   │   │   ├── Especialidade.java
+│   │   │   └── Status.java
 │   │   ├── dto/                            ← objetos de entrada e saída
+│   │   │   ├── PacienteRequest.java / PacienteResponse.java
+│   │   │   ├── ProfissionalRequest.java / ProfissionalResponse.java
+│   │   │   └── AgendamentoRequest.java / AgendamentoResponse.java
 │   │   ├── exception/                      ← erros personalizados e handler global
+│   │   │   ├── GlobalExceptionHandler.java
+│   │   │   ├── RecursoNaoEncontradoException.java
+│   │   │   ├── ConflitoHorarioException.java
+│   │   │   ├── CpfDuplicadoException.java
+│   │   │   └── RegraNegocioException.java
 │   │   └── config/                         ← configurações (Swagger, beans)
 │   └── resources/
 │       ├── application.properties          ← configurações comuns
@@ -201,7 +240,7 @@ flowchart TD
 </details>
 
 <details>
-<summary><strong>Diagrama de classes</strong></summary>
+<summary><strong>Diagrama de classes (domínio)</strong></summary>
 <br>
 
 ```mermaid
@@ -239,53 +278,11 @@ classDiagram
         CANCELADO
         CONCLUIDO
     }
-    class AgendamentoController {
-        +agendar()
-        +listar()
-        +cancelar()
-        +concluir()
-    }
-    class AgendamentoService {
-        +agendar()
-        +cancelar()
-        +concluir()
-    }
-    class AgendamentoRepository {
-        <<interface>>
-    }
-    class GlobalExceptionHandler {
-        <<RestControllerAdvice>>
-        +tratarNaoEncontrado() ProblemDetail
-        +tratarConflito() ProblemDetail
-        +tratarRegraNegocio() ProblemDetail
-        +tratarValidacao() ProblemDetail
-    }
-    class RecursoNaoEncontradoException {
-        404 Not Found
-    }
-    class ConflitoHorarioException {
-        409 Conflict
-    }
-    class RegraNegocioException {
-        422 Unprocessable Entity
-    }
-    class RuntimeException
 
     Agendamento --> Paciente
     Agendamento --> Profissional
     Agendamento --> Status
     Profissional --> Especialidade
-    AgendamentoController --> AgendamentoService
-    AgendamentoService --> AgendamentoRepository
-    RuntimeException <|-- RecursoNaoEncontradoException
-    RuntimeException <|-- ConflitoHorarioException
-    RuntimeException <|-- RegraNegocioException
-    AgendamentoService ..> RecursoNaoEncontradoException : lança
-    AgendamentoService ..> ConflitoHorarioException : lança
-    AgendamentoService ..> RegraNegocioException : lança
-    GlobalExceptionHandler ..> RecursoNaoEncontradoException : trata
-    GlobalExceptionHandler ..> ConflitoHorarioException : trata
-    GlobalExceptionHandler ..> RegraNegocioException : trata
 ```
 
 </details>
@@ -310,6 +307,54 @@ classDiagram
 | ![GET](https://img.shields.io/badge/GET-000000?style=flat-square) | `/api/agendamentos` | Lista os agendamentos |
 | ![PATCH](https://img.shields.io/badge/PATCH-000000?style=flat-square) | `/api/agendamentos/{id}/cancelar` | Cancela um agendamento |
 | ![PATCH](https://img.shields.io/badge/PATCH-000000?style=flat-square) | `/api/agendamentos/{id}/concluir` | Conclui um agendamento |
+
+### Exemplo: cadastrar paciente
+
+`POST /api/pacientes`
+
+Requisição:
+
+```json
+{
+  "nome": "Maria Silva",
+  "cpf": "123.456.789-00",
+  "telefone": "+55 (41) 99999-9999"
+}
+```
+
+Resposta `201 Created`:
+
+```json
+{
+  "id": 1,
+  "nome": "Maria Silva",
+  "cpf": "123.456.789-00",
+  "telefone": "+55 (41) 99999-9999"
+}
+```
+
+### Exemplo: cadastrar profissional
+
+`POST /api/profissionais`
+
+Requisição:
+
+```json
+{
+  "nome": "João Souza",
+  "especialidade": "PSICOLOGO"
+}
+```
+
+Resposta `201 Created`:
+
+```json
+{
+  "id": 1,
+  "nome": "João Souza",
+  "especialidade": "PSICOLOGO"
+}
+```
 
 ### Exemplo: criar agendamento
 
@@ -358,7 +403,7 @@ Todos os erros seguem o formato `ProblemDetail` (RFC 7807):
 | `201` | Recurso criado |
 | `400` | Dados inválidos ou ausentes |
 | `404` | Paciente, profissional ou agendamento não encontrado |
-| `409` | Conflito de horário |
+| `409` | Conflito de horário ou CPF já cadastrado |
 | `422` | Operação não permitida para o status atual do agendamento |
 
 ---
@@ -424,7 +469,7 @@ Essa separação permite criar outros perfis no futuro, como `application-prod.p
 
 <a id="limitacoes"></a>
 
-## <img src="[https://api.iconify.design/lucide/triangle-alert.svg?color=%238b949e](https://api.iconify.design/lucide/triangle-alert.svg?color=%238b949e)" width="20" align="top"> Limitações conhecidas
+## <img src="https://api.iconify.design/lucide/triangle-alert.svg?color=%238b949e" width="20" align="top"> Limitações conhecidas
 
 Pontos conscientemente fora do escopo desta versão:
 
