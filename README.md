@@ -1,4 +1,4 @@
-<div align="center">
+ <div align="center">
 
 <h1>API de Agendamentos — Clínica Multiprofissional</h1>
 
@@ -267,10 +267,10 @@ classDiagram
     }
     class Especialidade {
         <<enumeration>>
-        MEDICO
-        PSICOLOGO
-        NUTRICIONISTA
-        FISIOTERAPEUTA
+        MEDICINA
+        PSICOLOGIA
+        NUTRICAO
+        FISIOTERAPIA
     }
     class Status {
         <<enumeration>>
@@ -342,7 +342,7 @@ Requisição:
 ```json
 {
   "nome": "João Souza",
-  "especialidade": "PSICOLOGO"
+  "especialidade": "PSICOLOGIA"
 }
 ```
 
@@ -352,7 +352,7 @@ Resposta `201 Created`:
 {
   "id": 1,
   "nome": "João Souza",
-  "especialidade": "PSICOLOGO"
+  "especialidade": "PSICOLOGIA"
 }
 ```
 
@@ -377,7 +377,7 @@ Resposta `201 Created`:
   "id": 1,
   "paciente": "Maria Silva",
   "profissional": "João Souza",
-  "especialidade": "PSICOLOGO",
+  "especialidade": "PSICOLOGIA",
   "dataHora": "2026-12-20T14:00:00",
   "dataHoraFim": "2026-12-20T15:00:00",
   "status": "AGENDADO"
